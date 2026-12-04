@@ -1,5 +1,8 @@
 import { Type } from 'typebox';
+import { toJsonSchema } from '@valibot/to-json-schema';
+import { scope } from 'arktype';
 import { bench, run, summary } from 'mitata';
+import * as vb from 'valibot';
 import * as z4 from 'zod';
 import * as zm from 'zod/mini';
 import { z } from 'zod/v3';
@@ -128,6 +131,50 @@ summary(() => {
 		});
 
 		return zm.toJSONSchema(zod);
+	});
+
+	bench('valibot', () => {
+		let schema = vb.object({
+			uid: vb.pipe(vb.number(), vb.integer()),
+			name: vb.pipe(vb.string(), vb.description('full name'), vb.examples(['Alex Johnson'])),
+			isActive: vb.boolean(),
+			avatar: vb.optional(vb.pipe(vb.string(), vb.url())),
+			achievements: vb.tuple([
+				vb.pipe(vb.number(), vb.minValue(0)), // points
+				vb.picklist(['novice', 'pro', 'expert', 'master']),
+			]),
+			interests: vb.array(vb.pipe(vb.string(), vb.minLength(4), vb.maxLength(36))),
+			last_updated: vb.pipe(
+				vb.number(),
+				vb.integer(),
+				vb.minValue(0),
+				vb.description('unix seconds'),
+				vb.examples([1722642982]),
+			),
+		});
+
+		return toJsonSchema(schema);
+	});
+
+	bench('arktype', () => {
+		let schema = scope({}).type({
+			uid: 'number.integer',
+			name: ['string', '@', { description: 'full name', examples: ['Alex Johnson'] }],
+			isActive: 'boolean',
+			'avatar?': 'string.url',
+			achievements: [
+				'number >= 0', // points
+				"'novice' | 'pro' | 'expert' | 'master'",
+			],
+			interests: '(4 <= string <= 36)[]',
+			last_updated: [
+				'number.integer >= 0',
+				'@',
+				{ description: 'unix seconds', examples: [1722642982] },
+			],
+		});
+
+		return schema.toJsonSchema();
 	});
 });
 

@@ -2,8 +2,11 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { bench, group, run, summary } from 'mitata';
 import Schema from 'typebox/schema';
+import { is, safeParse } from 'valibot';
 import * as v from '../npm/validate.mjs';
 import { aot, INVALID, User, VALID } from './dist/aot.mjs';
+import * as arktype from './dist/arktype.mjs';
+import * as valibot from './dist/valibot.mjs';
 import * as zod from './dist/zod.mjs';
 
 const ajv = new Ajv2020({ allErrors: true });
@@ -16,6 +19,8 @@ const first = ajvFirst.compile(User);
 const typebox = Schema.Compile(User);
 const Zod = zod.full();
 const ZodMini = zod.mini();
+const Valibot = valibot.user();
+const ArkType = arktype.user();
 
 for (let i = 0; i < 1e5; i++) {
 	for (let input of [VALID, INVALID]) {
@@ -29,6 +34,10 @@ for (let i = 0; i < 1e5; i++) {
 		typebox.Errors(input);
 		Zod.safeParse(input);
 		ZodMini.safeParse(input);
+		safeParse(Valibot, input);
+		is(Valibot, input);
+		ArkType(input);
+		ArkType.allows(input);
 	}
 }
 
@@ -44,6 +53,8 @@ for (let [label, input] of [
 			bench('typebox (Errors)', () => typebox.Errors(input));
 			bench('zod (safeParse)', () => Zod.safeParse(input));
 			bench('zod/mini (safeParse)', () => ZodMini.safeParse(input));
+			bench('valibot (safeParse)', () => safeParse(Valibot, input));
+			bench('arktype', () => ArkType(input));
 		});
 	});
 
@@ -55,6 +66,8 @@ for (let [label, input] of [
 			bench('typebox (Check)', () => typebox.Check(input));
 			bench('zod (safeParse)', () => Zod.safeParse(input));
 			bench('zod/mini (safeParse)', () => ZodMini.safeParse(input));
+			bench('valibot (is)', () => is(Valibot, input));
+			bench('arktype (allows)', () => ArkType.allows(input));
 		});
 	});
 }
@@ -65,6 +78,8 @@ group('compile', () => {
 		bench('typebox', () => Schema.Compile({ ...User }));
 		bench('zod', () => zod.full().safeParse(VALID));
 		bench('zod/mini', () => zod.mini().safeParse(VALID));
+		bench('valibot', () => safeParse(valibot.user(), VALID));
+		bench('arktype', () => arktype.user()(VALID));
 		bench('ajv', () =>
 			new Ajv2020().compile({
 				...User,

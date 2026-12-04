@@ -1,6 +1,6 @@
 // bun bench/build.ts
 // Bundle `bench/aot.ts` with and without the compiler plugin.
-// Bundle `bench/zod.ts` so that node can import it.
+// Bundle `bench/{arktype,valibot,zod}.ts` so that node can import them.
 
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -38,7 +38,9 @@ await bundle('aot.mjs', true);
 await bundle('runtime.mjs', false);
 await writeFile(join(import.meta.dir, 'dist/aot.d.mts'), "export * from '../aot';\n");
 
-let b = await rolldown({ input: join(import.meta.dir, 'zod.ts'), external: [/^zod/] });
-await b.write({ file: join(import.meta.dir, 'dist/zod.mjs'), format: 'esm' });
-await b.close();
-await writeFile(join(import.meta.dir, 'dist/zod.d.mts'), "export * from '../zod';\n");
+for (let lib of ['arktype', 'valibot', 'zod']) {
+	let b = await rolldown({ input: join(import.meta.dir, `${lib}.ts`), external: [/^[^./]/] });
+	await b.write({ file: join(import.meta.dir, `dist/${lib}.mjs`), format: 'esm' });
+	await b.close();
+	await writeFile(join(import.meta.dir, `dist/${lib}.d.mts`), `export * from '../${lib}';\n`);
+}
