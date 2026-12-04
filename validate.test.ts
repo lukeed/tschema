@@ -81,6 +81,33 @@ describe('validate', () => {
 		}
 	});
 
+	it('should match emails on both sides of the short fast path', () => {
+		let Email = t.string({ format: 'email' });
+		let cases: [input: string, valid: boolean][] = [
+			['Support_1@Example-Corp.COM', true],
+			['a--b@example.com', true],
+			['a@exam--ple.com', true],
+			['a@ab--c.com', false],
+			['a@xn--bcher-kva.example', true],
+			['a@-example.com', false],
+			['a@example-.com', false],
+			['a@example..com', false],
+			['a@example.com.', false],
+			['a@1.2.3.4', true],
+			[`a@${'b'.repeat(58)}.com`, true],
+			[`a@${'b'.repeat(62)}`, true],
+			[`a@${'b'.repeat(59)}.com`, true],
+			[`a@${'b'.repeat(63)}.com`, true],
+			[`a@${'b'.repeat(64)}.com`, false],
+			[`${'a'.repeat(52)}@example.com`, true],
+			[`${'a'.repeat(53)}@example.com`, true],
+			[`${'a'.repeat(53)}@ex--ample.com`, false],
+		];
+		for (let [input, valid] of cases) {
+			expect([input, parse(Email, input) !== undefined]).toStrictEqual([input, valid]);
+		}
+	});
+
 	it('should report the type error only', () => {
 		expect(validate(User, [])).toStrictEqual({
 			ok: false,

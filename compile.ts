@@ -476,8 +476,17 @@ export const helpers: Record<string, Helper> = {
 				/^(?:[\w!#$%&'*+/=?^`{|}~\u0080-\uffff-]+(?:\.[\w!#$%&'*+/=?^`{|}~\u0080-\uffff-]+)*|"(?:[\x20\x21\x23-\x5b\x5d-\x7e\u0080-\uffff]|\\[\x20-\x7e\u0080-\uffff])*")$/;
 			let FAST =
 				/^[\w!#$%&'*+/=?^`{|}~-]+(?:\.[\w!#$%&'*+/=?^`{|}~-]+)*@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*$/i;
+			// below 65 chars, the host and its labels cannot pass their length limits
+			let SHORT =
+				/^[\w!#$%&'*+/=?^`{|}~-]+(?:\.[\w!#$%&'*+/=?^`{|}~-]+)*@[a-z\d]+(?:-[a-z\d]+)*(?:\.[a-z\d]+(?:-[a-z\d]+)*)*$/i;
 			return (s: string, idn?: 1) => {
-				if (FAST.test(s) && !s.includes('--') && s.length - s.lastIndexOf('@') < 255) return true;
+				if (
+					s.length < 65
+						? SHORT.test(s)
+						: FAST.test(s) && !s.includes('--') && s.length - s.lastIndexOf('@') < 255
+				) {
+					return true;
+				}
 				let i = s.lastIndexOf('@');
 				if (i < 1 || !(idn ? U : A).test(s.slice(0, i))) return false;
 				let d = s.slice(i + 1);
