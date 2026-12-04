@@ -1,12 +1,12 @@
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { type } from 'arktype';
 import { bench, group, run, summary } from 'mitata';
 import Schema from 'typebox/schema';
 import { is, safeParse } from 'valibot';
 import * as v from '../npm/validate.mjs';
 import { aot, INVALID, User, VALID } from './dist/aot.mjs';
 import * as arktype from './dist/arktype.mjs';
+import * as arktypeAot from './dist/arktype.aot.mjs';
 import * as valibot from './dist/valibot.mjs';
 import * as zod from './dist/zod.mjs';
 
@@ -22,6 +22,7 @@ const Zod = zod.full();
 const ZodMini = zod.mini();
 const Valibot = valibot.user();
 const ArkType = arktype.user();
+const ArkTypeAot = arktypeAot.User;
 
 for (let i = 0; i < 1e5; i++) {
 	for (let input of [VALID, INVALID]) {
@@ -38,8 +39,11 @@ for (let i = 0; i < 1e5; i++) {
 		safeParse(Valibot, input);
 		is(Valibot, input);
 		let out = ArkType(input);
-		if (out instanceof type.errors) out.issues;
+		if (out instanceof arktype.ArkErrors) out.issues;
 		ArkType.allows(input);
+		out = ArkTypeAot(input);
+		if (out instanceof arktypeAot.ArkErrors) out.issues;
+		ArkTypeAot.allows(input);
 	}
 }
 
@@ -58,7 +62,11 @@ for (let [label, input] of [
 			bench('valibot (safeParse)', () => safeParse(Valibot, input));
 			bench('arktype', () => {
 				let out = ArkType(input);
-				return out instanceof type.errors ? out.issues : out;
+				return out instanceof arktype.ArkErrors ? out.issues : out;
+			});
+			bench('arktype (aot)', () => {
+				let out = ArkTypeAot(input);
+				return out instanceof arktypeAot.ArkErrors ? out.issues : out;
 			});
 		});
 	});
@@ -73,6 +81,7 @@ for (let [label, input] of [
 			bench('zod/mini (safeParse)', () => ZodMini.safeParse(input));
 			bench('valibot (is)', () => is(Valibot, input));
 			bench('arktype (allows)', () => ArkType.allows(input));
+			bench('arktype (allows, aot)', () => ArkTypeAot.allows(input));
 		});
 	});
 }

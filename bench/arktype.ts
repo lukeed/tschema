@@ -1,5 +1,7 @@
 import { scope } from 'arktype';
 
+export { ArkErrors } from 'arktype';
+
 /**
  * The bench `User` schema, built with ArkType in a new scope, so its type cache never hits.
  */
