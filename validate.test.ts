@@ -57,6 +57,30 @@ describe('validate', () => {
 		});
 	});
 
+	it('should reject undeclared keys beside any number of properties', () => {
+		let error = {
+			instanceLocation: '/extra',
+			keywordLocation: '/additionalProperties',
+			error: 'is not allowed',
+		};
+		for (let n of [3, 32, 33]) {
+			let keys = Array.from({ length: n }, (_, i) => 'k' + i);
+			let props = Object.fromEntries(keys.map((k) => [k, t.integer()]));
+			let input = Object.fromEntries(keys.map((k, i) => [k, i]));
+			let patterned = t.object(props, { patternProperties: { '^x-': t.string() } });
+			for (let schema of [t.object(props), patterned]) {
+				expect(parse(schema, input)).toBe(input);
+				expect(parse(schema, { ...input, extra: 1 })).toBeUndefined();
+				expect(validate(schema, { ...input, extra: 1 })).toStrictEqual({
+					ok: false,
+					errors: [error],
+				});
+			}
+			expect(parse(patterned, { ...input, 'x-id': 'a' })).toBeDefined();
+			expect(parse(patterned, { ...input, 'x-id': 1 })).toBeUndefined();
+		}
+	});
+
 	it('should report the type error only', () => {
 		expect(validate(User, [])).toStrictEqual({
 			ok: false,

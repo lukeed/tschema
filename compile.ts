@@ -998,21 +998,18 @@ function gen(c: Context, s: Schema, x: string, ip: Segment[], kp: string, m: Mod
 			if (sub || hit) body += `if(${regex(c, p)}.test(${k})){${hit && hit + '=1;'}${sub}}`;
 		}
 
-		if (extra !== undefined) {
+		if (
+			extra !== undefined &&
+			(sub = gen(c, extra, y, [...ip, [k, true]], kp + '/additionalProperties', m))
+		) {
 			let known = Object.keys(props);
-			let cond = [
-				known.length &&
-					`!(${
-						known.length < 9
-							? known.map((key) => `${k}===${quote(key)}`).join('||')
-							: `${hoist(c, `new Set(${JSON.stringify(known)})`)}.has(${k})`
-					})`,
-				hit && '!' + hit,
-			]
-				.filter(Boolean)
-				.join('&&');
-			sub = gen(c, extra, y, [...ip, [k, true]], kp + '/additionalProperties', m);
-			if (sub) body += cond ? `if(${cond}){${sub}}` : sub;
+			if (hit) sub = `if(!${hit}){${sub}}`;
+			if (known.length > 32) {
+				sub = `if(!${hoist(c, `new Set(${JSON.stringify(known)})`)}.has(${k})){${sub}}`;
+			} else if (known.length) {
+				sub = `switch(${k}){${known.map((key) => `case ${quote(key)}:`).join('')}break;default:${sub}}`;
+			}
+			body += sub;
 		}
 
 		if (body) obj += `for(const ${k} in ${x}){const ${y}=${x}[${k}];${body}}`;
