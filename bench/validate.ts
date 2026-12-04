@@ -1,5 +1,6 @@
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
+import { type } from 'arktype';
 import { bench, group, run, summary } from 'mitata';
 import Schema from 'typebox/schema';
 import { is, safeParse } from 'valibot';
@@ -36,7 +37,8 @@ for (let i = 0; i < 1e5; i++) {
 		ZodMini.safeParse(input);
 		safeParse(Valibot, input);
 		is(Valibot, input);
-		ArkType(input);
+		let out = ArkType(input);
+		if (out instanceof type.errors) out.issues;
 		ArkType.allows(input);
 	}
 }
@@ -54,7 +56,10 @@ for (let [label, input] of [
 			bench('zod (safeParse)', () => Zod.safeParse(input));
 			bench('zod/mini (safeParse)', () => ZodMini.safeParse(input));
 			bench('valibot (safeParse)', () => safeParse(Valibot, input));
-			bench('arktype', () => ArkType(input));
+			bench('arktype', () => {
+				let out = ArkType(input);
+				return out instanceof type.errors ? out.issues : out;
+			});
 		});
 	});
 
