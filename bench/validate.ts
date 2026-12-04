@@ -79,7 +79,11 @@ group('compile', () => {
 		bench('zod', () => zod.full().safeParse(VALID));
 		bench('zod/mini', () => zod.mini().safeParse(VALID));
 		bench('valibot', () => safeParse(valibot.user(), VALID));
-		bench('arktype', () => arktype.user()(VALID));
+		bench('arktype', () => {
+			let schema = arktype.user();
+			schema(VALID);
+			return schema(VALID);
+		});
 		bench('ajv', () =>
 			new Ajv2020().compile({
 				...User,
