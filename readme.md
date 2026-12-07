@@ -283,13 +283,13 @@ bun run bench
 
 | benchmark                  |       bun |      node |
 | -------------------------- | --------: | --------: |
-| tschema                    | 166.42 ns | 155.00 ns |
-| typebox (1.4)              |   1.82 µs |   3.33 µs |
-| zod-to-json-schema (zod 3) |  17.24 µs |  18.95 µs |
-| zod (4.6)                  |  37.08 µs |  64.74 µs |
-| zod/mini (4.6)             |  27.65 µs |  46.07 µs |
-| valibot (1.6)              |   2.06 µs |   3.12 µs |
-| arktype (3.0)              | 199.85 µs | 249.65 µs |
+| tschema                    | 162.00 ns | 148.17 ns |
+| typebox (1.4)              |   2.02 µs |   3.34 µs |
+| zod-to-json-schema (zod 3) |  17.88 µs |  18.92 µs |
+| zod (4.6)                  |  35.11 µs |  67.33 µs |
+| zod/mini (4.6)             |  30.51 µs |  46.54 µs |
+| valibot (1.6)              |   2.12 µs |   3.02 µs |
+| arktype (3.0)              | 201.61 µs | 258.39 µs |
 
 ### Validation
 
@@ -306,55 +306,55 @@ ArkType (3.0) uses an equivalent schema that rejects undeclared keys. Its `allow
 | benchmark                 |       bun |      node |
 | ------------------------- | --------: | --------: |
 | **all errors (valid)**    |           |           |
-| tschema/validate          |  86.08 ns | 101.47 ns |
-| tschema/validate (aot)    |  80.53 ns |  98.92 ns |
-| ajv (allErrors)           | 194.63 ns | 242.26 ns |
-| typebox (Errors)          |  11.77 µs |  18.00 µs |
+| tschema/validate          |  80.30 ns | 100.14 ns |
+| tschema/validate (aot)    |  77.10 ns |  94.86 ns |
+| ajv (allErrors)           | 190.65 ns | 237.22 ns |
+| typebox (Errors)          |  12.73 µs |  17.53 µs |
 | zod (safeParse)           |   1.17 µs |   1.25 µs |
-| zod/mini (safeParse)      |   1.63 µs |   1.95 µs |
-| valibot (safeParse)       | 485.47 ns | 719.99 ns |
-| arktype                   |  99.50 ns |  72.30 ns |
-| arktype (aot)             |  77.92 ns |  70.26 ns |
+| zod/mini (safeParse)      |   1.74 µs |   1.92 µs |
+| valibot (safeParse)       | 468.45 ns | 738.41 ns |
+| arktype                   |  97.36 ns |  75.91 ns |
+| arktype (aot)             |  78.54 ns |  75.65 ns |
 | **first error (valid)**   |           |           |
-| tschema/parse             |  81.00 ns |  94.90 ns |
-| tschema/parse (aot)       |  73.36 ns |  93.80 ns |
-| ajv                       | 188.06 ns | 229.50 ns |
-| typebox (Check)           | 291.68 ns | 255.98 ns |
-| zod (safeParse)           |   1.18 µs |   1.21 µs |
-| zod/mini (safeParse)      |   1.65 µs |   1.92 µs |
-| valibot (is)              | 469.93 ns | 719.83 ns |
-| arktype (allows)          |  78.66 ns |  72.54 ns |
-| arktype (allows, aot)     |  75.26 ns |  71.16 ns |
+| tschema/parse             |  82.90 ns |  99.75 ns |
+| tschema/parse (aot)       |  77.01 ns |  95.39 ns |
+| ajv                       | 186.28 ns | 245.58 ns |
+| typebox (Check)           | 267.42 ns | 256.46 ns |
+| zod (safeParse)           |   1.17 µs |   1.22 µs |
+| zod/mini (safeParse)      |   1.63 µs |   1.92 µs |
+| valibot (is)              | 429.68 ns | 748.16 ns |
+| arktype (allows)          |  74.23 ns |  71.41 ns |
+| arktype (allows, aot)     |  74.29 ns |  69.82 ns |
 | **all errors (invalid)**  |           |           |
-| tschema/validate          |  99.03 ns | 120.30 ns |
-| tschema/validate (aot)    |  93.30 ns | 112.56 ns |
-| ajv (allErrors)           | 225.73 ns | 214.01 ns |
-| typebox (Errors)          |  10.72 µs |  16.56 µs |
-| zod (safeParse)           |   2.08 µs |   3.53 µs |
-| zod/mini (safeParse)      |   3.05 µs |   4.50 µs |
-| valibot (safeParse)       | 985.16 ns |   1.57 µs |
-| arktype                   |   1.12 µs |   1.24 µs |
-| arktype (aot)             | 368.01 ns | 699.28 ns |
+| tschema/validate          |  98.54 ns | 112.06 ns |
+| tschema/validate (aot)    |  93.26 ns | 109.25 ns |
+| ajv (allErrors)           | 223.62 ns | 212.43 ns |
+| typebox (Errors)          |  11.65 µs |  17.13 µs |
+| zod (safeParse)           |   2.02 µs |   3.45 µs |
+| zod/mini (safeParse)      |   2.93 µs |   4.66 µs |
+| valibot (safeParse)       | 932.35 ns |   1.49 µs |
+| arktype                   |   1.15 µs |   1.25 µs |
+| arktype (aot)             | 330.92 ns | 675.83 ns |
 | **first error (invalid)** |           |           |
-| tschema/parse             |   9.51 ns |   7.80 ns |
-| tschema/parse (aot)       |   5.01 ns |   4.25 ns |
-| ajv                       |  36.03 ns |  49.98 ns |
-| typebox (Check)           | 131.71 ns | 105.06 ns |
-| zod (safeParse)           |   2.07 µs |   3.15 µs |
-| zod/mini (safeParse)      |   2.98 µs |   4.64 µs |
-| valibot (is)              | 105.82 ns | 131.47 ns |
-| arktype (allows)          |   5.82 ns |   3.10 ns |
-| arktype (allows, aot)     |   4.56 ns |   2.86 ns |
+| tschema/parse             |   9.47 ns |   7.73 ns |
+| tschema/parse (aot)       |   4.86 ns |   4.24 ns |
+| ajv                       |  34.28 ns |  51.80 ns |
+| typebox (Check)           | 107.66 ns | 107.82 ns |
+| zod (safeParse)           |   2.03 µs |   3.12 µs |
+| zod/mini (safeParse)      |   2.99 µs |   4.45 µs |
+| valibot (is)              | 101.17 ns | 127.13 ns |
+| arktype (allows)          |   5.75 ns |   3.01 ns |
+| arktype (allows, aot)     |   4.51 ns |   2.81 ns |
 | **compile**               |           |           |
-| tschema/validate          |  47.84 µs |  38.94 µs |
+| tschema/validate          |  45.96 µs |  36.59 µs |
 | tschema/validate (aot)    |         – |         – |
-| typebox                   |  43.32 µs |  38.01 µs |
-| zod                       | 130.71 µs | 106.12 µs |
-| zod/mini                  |  28.36 µs |  49.08 µs |
-| valibot                   |   3.09 µs |   2.91 µs |
-| arktype                   |   1.14 ms |   1.07 ms |
+| typebox                   |  35.88 µs |  39.16 µs |
+| zod                       | 126.64 µs | 108.32 µs |
+| zod/mini                  |  27.12 µs |  47.50 µs |
+| valibot                   |   2.90 µs |   2.92 µs |
+| arktype                   |   1.05 ms |   1.10 ms |
 | arktype (aot)             |         – |         – |
-| ajv                       |   6.25 ms |   4.92 ms |
+| ajv                       |   5.83 ms |   5.44 ms |
 
 The bundle for `bench/aot.ts` (schema, data, and validators, minified) is 4.9 kB gzip with the plugin and 8.0 kB without it.
 

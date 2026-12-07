@@ -14,13 +14,13 @@
 		"bench:node": "node bench/builder.ts && node bench/validate.ts"
 	},
 	"devDependencies": {
-		"@ark/aot": "^3.0.3",
+		"@ark/aot": "^3.0.4",
 		"@standard-schema/spec": "1.1.0",
 		"@types/bun": "^1.4.3",
 		"@valibot/to-json-schema": "^1.8.1",
 		"ajv": "^8.17.1",
 		"ajv-formats": "^3.0.1",
-		"arktype": "^3.0.3",
+		"arktype": "^3.0.4",
 		"mitata": "^1.0.34",
 		"oxc-transform": "^0.155.0",
 		"rolldown": "^1.2.14",
