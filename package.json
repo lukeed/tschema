@@ -16,7 +16,7 @@
 	"devDependencies": {
 		"@ark/aot": "^3.0.4",
 		"@standard-schema/spec": "1.1.0",
-		"@types/bun": "^1.4.3",
+		"@types/bun": "^1.4.5",
 		"@valibot/to-json-schema": "^1.8.1",
 		"ajv": "^8.17.1",
 		"ajv-formats": "^3.0.1",
