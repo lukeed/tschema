@@ -7,21 +7,31 @@ on:
     tags:
       - 'v**'
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 env:
-  BUN_VERSION: 1.4.4
+  BUN_VERSION: 1.4.5
   DENO_VERSION: 2.x
 
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: true
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
 
       - name: Install
         run: bun install --frozen-lockfile
@@ -35,16 +45,29 @@ jobs:
       - name: Test
         run: bun test --coverage
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          if-no-files-found: error
+          path: |
+            jsr
+            npm
+
   gzip:
     name: Module Size
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
 
       - name: gzip (bytes)
+        shell: bash
         run: |
           for file in mod.ts validate.ts; do
             bytes=$(bun build --minify $file | bunx terser --mangle --compress --module --ecma=2020 | gzip -9 | wc -c)
@@ -56,11 +79,15 @@ jobs:
     name: 'Publish (dry run)'
     if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: ${{ env.DENO_VERSION }}
@@ -71,32 +98,38 @@ jobs:
 
   # https://jsr.io/docs/publishing-packages#publishing-from-github-actions
   # https://docs.github.com/en/actions/publishing-packages/publishing-nodejs-packages#publishing-packages-to-the-npm-registry
+  # https://docs.npmjs.com/trusted-publishers
   publish:
     needs: [test]
     name: Publish
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read
       id-token: write # -> authentication
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: ${{ env.DENO_VERSION }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
 
-      - name: Build
+      - name: Check version
         run: |
-          bun install --frozen-lockfile
-          VERSION=${GITHUB_REF#refs/tags/v}
-          bun run build "$VERSION"
+          for file in jsr/jsr.json npm/package.json; do
+            version=$(jq -r .version "$file")
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::$file is v$version, but the tag is $GITHUB_REF_NAME"
+              exit 1
+            fi
+          done
 
       - name: 'Publish → jsr'
         if: ${{ !contains(github.ref, '-next.') }}
@@ -104,15 +137,8 @@ jobs:
         working-directory: ./jsr
 
       - name: 'Publish → npm'
-        if: ${{ !contains(github.ref, '-next.') }}
-        run: npm publish --provenance --access public
         working-directory: ./npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: 'Publish → npm (pre-release)'
-        if: ${{ contains(github.ref, '-next.') }}
-        run: npm publish --tag next --provenance --access public
-        working-directory: ./npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          tag=latest
+          if [[ "$GITHUB_REF_NAME" == *-next.* ]]; then tag=next; fi
+          npm publish --provenance --access public --tag "$tag"
