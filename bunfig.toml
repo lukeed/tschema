@@ -3,3 +3,6 @@ printWidth = 100
 singleQuote = true
 useTabs = true
 ignorePatterns = ["suite", "*.md"]
+
+[install]
+linker = "isolated"

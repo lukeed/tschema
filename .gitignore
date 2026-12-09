@@ -3,6 +3,6 @@ node_modules
 
 /npm
 /jsr
-/coverage
+coverage
 *.lcov
 /bench/dist

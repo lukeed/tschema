@@ -1,0 +1,13 @@
+{
+	"name": "tschema-scripts",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "bun build.ts",
+		"release": "bun release.ts"
+	},
+	"devDependencies": {
+		"@types/bun": "catalog:",
+		"oxc-transform": "^0.155.0"
+	}
+}
