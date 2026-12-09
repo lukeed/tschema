@@ -43,7 +43,7 @@ jobs:
         run: bun run types
 
       - name: Test
-        run: bun test --coverage
+        run: bun run test --coverage
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -70,7 +70,7 @@ jobs:
         shell: bash
         run: |
           for file in mod.ts validate.ts; do
-            bytes=$(bun build --minify $file | bunx terser --mangle --compress --module --ecma=2020 | gzip -9 | wc -c)
+            bytes=$(bun build --minify "src/$file" | bunx terser --mangle --compress --module --ecma=2020 | gzip -9 | wc -c)
             echo "::notice::${file} ${bytes} b (gzip)"
           done
 
