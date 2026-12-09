@@ -4,7 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { Type } from '../mod';
+import type { Type } from './mod';
 
 export type Case = {
 	description: string;
