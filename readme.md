@@ -282,7 +282,7 @@ bun run bench
 ### Builders
 
 ```txt
-Benchmark :: builder            Bun         Node
+Benchmark :: builder                 Bun        Node
   tschema                       162.00ns    148.17ns
   typebox (1.4)                   2.02µs      3.34µs
   zod-to-json-schema (zod 3)     17.88µs     18.92µs
@@ -305,7 +305,7 @@ Valibot (1.6) uses an equivalent schema with `v.strictObject` and `v.strictTuple
 ArkType (3.0) uses an equivalent schema that rejects undeclared keys. Its `allows` method is compared with `parse`, and a call to the type with `validate`. Its `(aot)` rows use the same type, precompiled by [`@ark/aot`](https://arktype.io/docs/precompile) (3.0). ArkType finds errors only when they are read, so its "all errors" rows read `issues`. ArkType caches each type by its definition and compiles it on its second call. So its "compile" row makes the type in a new scope, then calls it two times.
 
 ```txt
-Benchmark :: all errors (valid)    Bun         Node
+Benchmark :: all errors (valid)         Bun        Node
   tschema/validate                  80.30ns    100.14ns
   tschema/validate (aot)            77.10ns     94.86ns
   ajv (allErrors)                  190.65ns    237.22ns
@@ -316,7 +316,7 @@ Benchmark :: all errors (valid)    Bun         Node
   arktype                           97.36ns     75.91ns
   arktype (aot)                     78.54ns     75.65ns
 
-Benchmark :: first error (valid)    Bun         Node
+Benchmark :: first error (valid)         Bun        Node
   tschema/parse                      82.90ns     99.75ns
   tschema/parse (aot)                77.01ns     95.39ns
   ajv                               186.28ns    245.58ns
@@ -327,7 +327,7 @@ Benchmark :: first error (valid)    Bun         Node
   arktype (allows)                   74.23ns     71.41ns
   arktype (allows, aot)              74.29ns     69.82ns
 
-Benchmark :: all errors (invalid)    Bun         Node
+Benchmark :: all errors (invalid)         Bun        Node
   tschema/validate                    98.54ns    112.06ns
   tschema/validate (aot)              93.26ns    109.25ns
   ajv (allErrors)                    223.62ns    212.43ns
@@ -338,7 +338,7 @@ Benchmark :: all errors (invalid)    Bun         Node
   arktype                              1.15µs      1.25µs
   arktype (aot)                      330.92ns    675.83ns
 
-Benchmark :: first error (invalid)    Bun         Node
+Benchmark :: first error (invalid)         Bun        Node
   tschema/parse                         9.47ns      7.73ns
   tschema/parse (aot)                   4.86ns      4.24ns
   ajv                                  34.28ns     51.80ns
@@ -349,15 +349,15 @@ Benchmark :: first error (invalid)    Bun         Node
   arktype (allows)                      5.75ns      3.01ns
   arktype (allows, aot)                 4.51ns      2.81ns
 
-Benchmark :: compile        Bun         Node
+Benchmark :: compile             Bun        Node
   tschema/validate           45.96µs     36.59µs
-  tschema/validate (aot)    –           –
+  tschema/validate (aot)           –           –
   typebox                    35.88µs     39.16µs
   zod                       126.64µs    108.32µs
   zod/mini                   27.12µs     47.50µs
   valibot                     2.90µs      2.92µs
   arktype                     1.05ms      1.10ms
-  arktype (aot)             –           –
+  arktype (aot)                    –           –
   ajv                         5.83ms      5.44ms
 ```
 
