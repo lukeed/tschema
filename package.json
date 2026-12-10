@@ -9,8 +9,8 @@
 			"scripts"
 		],
 		"catalog": {
-			"@types/bun": "^1.4.5",
-			"rolldown": "^1.2.14"
+			"@types/bun": "1.4.5",
+			"rolldown": "1.2.14"
 		}
 	},
 	"scripts": {

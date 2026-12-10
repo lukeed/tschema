@@ -8,6 +8,6 @@
 	},
 	"devDependencies": {
 		"@types/bun": "catalog:",
-		"oxc-transform": "^0.155.0"
+		"oxc-transform": "0.155.0"
 	}
 }
