@@ -1,12 +1,15 @@
-// bun scripts/build.ts [version]
+// bun run build [version]
 
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { isolatedDeclarationSync, transformSync } from 'oxc-transform';
 
 const bytes = 500;
 
-const config = JSON.parse(await readFile('package.json', 'utf8'));
+const root = join(import.meta.dir, '..');
+const src = join(root, 'src');
+
+const config = JSON.parse(await readFile(join(src, 'package.json'), 'utf8'));
 const version: string = process.argv[2] || config.version;
 console.log('? version:', version);
 
@@ -43,7 +46,7 @@ async function write(dir: string, file: string, content: string) {
 
 async function copy(dir: string, file: string) {
 	console.log('> writing "%s/%s" file', dir, file);
-	await copyFile(file, join(dir, file));
+	await copyFile(join(root, file), join(dir, file));
 }
 
 async function reset(dir: string) {
@@ -55,7 +58,7 @@ async function reset(dir: string) {
 // @see https://jsr.io/schema/config-file.v1.json
 // ---
 
-let jsrdir = resolve('jsr');
+let jsrdir = join(root, 'jsr');
 await reset(jsrdir);
 
 let jsr = {
@@ -81,7 +84,7 @@ let jsr = {
 await write(jsrdir, 'jsr.json', JSON.stringify(jsr, null, 2));
 
 for (let file in ENTRIES) {
-	let source = await readFile(file, 'utf8');
+	let source = await readFile(join(src, file), 'utf8');
 	await write(
 		jsrdir,
 		file,
@@ -95,11 +98,11 @@ await copy(jsrdir, 'license');
 // build "/npm" package
 // ---
 
-let outdir = resolve('npm');
+let outdir = join(root, 'npm');
 await reset(outdir);
 
 for (let [file, name] of Object.entries(ENTRIES)) {
-	let source = await readFile(file, 'utf8');
+	let source = await readFile(join(src, file), 'utf8');
 	let ext = (dep: string) => ENTRIES[dep + '.ts'] + '.mjs';
 
 	let esm = transformSync(file, source);

@@ -39,7 +39,7 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         run: |
           day=$(( $(date -u +%s) / 86400 ))
-          bun run fuzz "$RUNS" "${SEED:-$(( day * 10000 ))}"
+          bun run src/fuzz.ts "$RUNS" "${SEED:-$(( day * 10000 ))}"
 
       - name: Upload repro
         if: failure()

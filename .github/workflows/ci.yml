@@ -70,7 +70,7 @@ jobs:
         shell: bash
         run: |
           for file in mod.ts validate.ts; do
-            bytes=$(bun build --minify $file | bunx terser --mangle --compress --module --ecma=2020 | gzip -9 | wc -c)
+            bytes=$(bun build --minify "src/$file" | bunx terser --mangle --compress --module --ecma=2020 | gzip -9 | wc -c)
             echo "::notice::${file} ${bytes} b (gzip)"
           done
 

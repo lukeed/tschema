@@ -8,13 +8,8 @@
 		"strict": true,
 		"noEmit": true,
 		"skipLibCheck": true,
-		"verbatimModuleSyntax": true,
-		"paths": {
-			"tschema": ["./mod.ts"],
-			"tschema/validate": ["./validate.ts"],
-			"tschema/standard": ["./standard.ts"]
-		}
+		"verbatimModuleSyntax": true
 	},
-	"include": ["*.ts", "scripts", "bench"],
-	"exclude": ["npm", "jsr", "suite", "node_modules", "bench/dist"]
+	"files": [],
+	"references": [{ "path": "src" }, { "path": "bench" }, { "path": "scripts" }]
 }

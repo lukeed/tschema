@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import * as t from './mod';
 import { assert, parse, validate, ValidationError } from './validate';
-import * as suite from './scripts/suite';
+import * as suite from './suite';
 
 const User = t.object({
 	name: t.string({ minLength: 2 }),
