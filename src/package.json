@@ -9,10 +9,6 @@
 		"./standard": "./standard.ts",
 		"./plugins": "./plugins.ts"
 	},
-	"scripts": {
-		"test": "bun test",
-		"fuzz": "bun fuzz.ts"
-	},
 	"devDependencies": {
 		"@standard-schema/spec": "1.1.0",
 		"@types/bun": "catalog:",

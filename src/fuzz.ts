@@ -9,7 +9,7 @@
  * that defines or re-exports a schema, or in a module whose function `main.ts` calls.
  *
  * ```sh
- * bun run fuzz [runs=200] [seed=random]
+ * bun run src/fuzz.ts [runs=200] [seed=random]
  * ```
  */
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -455,7 +455,7 @@ if (import.meta.main) {
 	let runs = Number(process.argv[2] || 200);
 	let base = Number(process.argv[3] || Date.now() % 1e9);
 	if (!Number.isSafeInteger(runs) || runs < 1 || !Number.isSafeInteger(base) || base < 0) {
-		console.error('Usage: bun run fuzz [runs >= 1] [seed >= 0]');
+		console.error('Usage: bun run src/fuzz.ts [runs >= 1] [seed >= 0]');
 		process.exit(2);
 	}
 	let compiled = 0;
@@ -464,7 +464,7 @@ if (import.meta.main) {
 		let report = await run(base + i);
 		if (report.compiled) compiled++;
 		if (!report.failed) continue;
-		console.log('\n! seed %d failed (replay: bun run fuzz 1 %d)', report.seed, report.seed);
+		console.log('\n! seed %d failed (replay: bun run src/fuzz.ts 1 %d)', report.seed, report.seed);
 		console.log('  original %s', await save(report, 'original'));
 		let small = await shrink(report);
 		console.log('  shrunk   %s', await save(small, 'shrunk'));

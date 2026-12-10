@@ -14,13 +14,11 @@
 		}
 	},
 	"scripts": {
-		"src": "bun run --cwd src",
+		"pkg": "bun run --cwd src",
 		"bench": "bun run --cwd bench",
 		"scripts": "bun run --cwd scripts",
 		"build": "bun scripts build",
 		"release": "bun scripts release",
-		"test": "bun src test",
-		"fuzz": "bun src fuzz",
 		"types": "bun run build && bun bench build && bun check -b"
 	}
 }
