@@ -7,8 +7,8 @@ import { rolldown as bundle } from 'rolldown';
 import { parseSync } from 'rolldown/utils';
 import { build, createServer } from 'vite';
 import { rolldown, vite } from './plugins';
-import * as fuzz from './scripts/fuzz';
-import * as suite from './scripts/suite';
+import * as fuzz from './fuzz';
+import * as suite from './suite';
 
 import type { InputOptions } from 'rolldown';
 

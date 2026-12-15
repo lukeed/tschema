@@ -1,4 +1,4 @@
-// bun bench/build.ts
+// bun bench build
 // Bundle `bench/aot.ts` with and without the compiler plugin.
 // Bundle `bench/{arktype,valibot,zod}.ts` so that node can import them.
 // Bundle `bench/arktype.aot.ts` with the ArkType precompiler.

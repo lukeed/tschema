@@ -276,7 +276,7 @@ always kept up-to-date.
 Run with [mitata](https://github.com/evanwashere/mitata) on an AMD EPYC 9V45, using Bun 1.4.4 and Node.js 26.13.1. See the [`bench`](/bench) directory.
 
 ```sh
-bun run bench
+bun bench all
 ```
 
 ### Builders
