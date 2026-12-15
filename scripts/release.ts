@@ -29,6 +29,6 @@ await run('git add', ['git', 'add', input]);
 
 await run('git commit', ['git', 'commit', '-m', `v${version}`]);
 
-await run('git tag', ['git', 'tag', `v${version}`]);
+await run('git tag', ['git', 'tag', '-m', `v${version}`, `v${version}`]);
 
 await run('git push', ['git', 'push', 'origin', 'main', '--tags']);
