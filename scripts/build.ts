@@ -64,6 +64,7 @@ await reset(jsrdir);
 let jsr = {
 	name: '@lukeed/tschema',
 	version: version,
+	license: 'MIT',
 	exports: {
 		'.': './mod.ts',
 		'./validate': './validate.ts',
