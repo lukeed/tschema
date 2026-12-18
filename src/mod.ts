@@ -706,9 +706,7 @@ function _dict<const I extends Type, F extends _dict<I>>(
  * > You probably don't want this type, unless you are extending/building your own types.
  */
 type Properties = {
-	[name: string]: Type & {
-		[OPTIONAL]?: true;
-	};
+	[name: string]: Type;
 };
 
 /**
@@ -835,7 +833,7 @@ function _object<
 			let k: keyof P;
 			let arr: (keyof P)[] = [];
 			for (k in properties) {
-				if (!properties[k][OPTIONAL]) arr.push(k);
+				if (!(OPTIONAL in properties[k])) arr.push(k);
 			}
 			if (arr.length > 0) o.required = arr;
 		}
