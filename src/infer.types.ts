@@ -1050,3 +1050,6 @@ equal<
 	t.Infer<typeof ar8>,
 	{ id: string; title: string; description: string; deprecated?: boolean }[]
 >();
+
+// declaration files must name the type of an exported schema with optional fields
+export const declared = t.object({ name: t.string(), age: t.optional(t.integer()) });
